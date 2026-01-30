@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Gold Shop UZB</title>
+<style>
+:root {  
+  --violet:#8a2be2;
+  --purple:#5b1fa6;
+  --mint:#00c896;
+  --gold:#FFD700;
+  --red:#ff4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI', Tahoma, sans-serif;min-height:100vh;background:linear-gradient(135deg,var(--purple),var(--violet));color:#fff;overflow-x:hidden;position:relative;}
+body::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image:url('https://i.imgur.com/AG7n9v7.png'); /* логотип Standoff 2 на фоне */
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:cover;
+  opacity:.15;
+  z-index:0;
+}
+header{position:relative;z-index:1;width:100%;display:flex;justify-content:space-between;align-items:center;padding:20px 50px;background:rgba(0,0,0,.25);backdrop-filter:blur(6px);}
+header .left{font-size:32px;font-weight:800;text-shadow:0 0 15px #000}
+header .center button{padding:14px 20px;border-radius:16px;background:linear-gradient(135deg,#ffb347,#ff8c00);border:none;font-weight:700;cursor:pointer;font-size:18px;margin:0 10px;}
+header .right{display:flex;align-items:center;gap:14px}
+header .right button{padding:12px 18px;border-radius:16px;background:var(--mint);border:none;color:#000;font-weight:700;cursor:pointer;transition:0.3s;font-size:16px}
+header .right button:hover{opacity:.9;transform:scale(1.05)}
+
+.container{position:relative;z-index:1;width:95%;max-width:1200px;margin:50px auto;font-size:18px}
+h1{text-align:center;font-size:56px;font-weight:800;text-shadow:0 0 20px #000;margin-bottom:50px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:25px}
+.card{background:rgba(0,0,0,.35);border-radius:25px;box-shadow:0 18px 45px rgba(0,0,0,.4);overflow:hidden;transition:0.3s;font-size:18px;display:flex;flex-direction:column;}
+.card:hover{transform:translateY(-7px);box-shadow:0 25px 55px rgba(0,0,0,.5)}
+.card img{width:100%;height:160px;object-fit:cover}
+.card-body{padding:16px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.card-body h3{font-size:20px;margin-bottom:8px;font-weight:700}
+.card-body .price{font-weight:800;color:var(--gold);margin-bottom:10px;font-size:18px}
+.card-body .actions{display:flex;justify-content:space-between;gap:10px}
+button.purchase{flex:1;padding:12px 16px;border-radius:16px;background:var(--mint);border:none;color:#000;font-weight:700;cursor:pointer;transition:0.3s;font-size:16px}
+button.purchase:hover{opacity:.9;transform:scale(1.05)}
+button.delete{flex:1;padding:12px 16px;border-radius:16px;background:var(--red);border:none;color:#fff;font-weight:700;cursor:pointer;transition:0.3s;font-size:16px}
+button.delete:hover{opacity:.9;transform:scale(1.05)}
+
+.admin-fab{position:fixed;top:100px;right:20px;z-index:25;display:none}
+.admin-fab button{padding:12px 20px;border-radius:16px;background:linear-gradient(135deg,#ffb347,#ff8c00);color:#000;font-weight:700;box-shadow:0 10px 25px rgba(0,0,0,.35);font-size:16px;cursor:pointer}
+
+.admin-panel{position:fixed;top:180px;right:-500px;width:450px;height:70vh;background:linear-gradient(180deg,#1b1b1b,#0f0f0f);z-index:30;transition:right .5s ease,transform .5s ease;box-shadow:-20px 0 40px rgba(0,0,0,.6);padding-bottom:20px;display:flex;flex-direction:column;overflow-y:auto;border-radius:25px;}
+.admin-panel.open{right:0;transform:scale(1.02)}
+.admin-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid rgba(255,255,255,.08);font-size:20px}
+.admin-close{font-size:22px;cursor:pointer;padding:6px 10px;background:#ff5555;border-radius:12px;font-weight:700;transition:0.3s}
+.admin-close:hover{opacity:.85}
+.admin-tabs{display:flex;justify-content:space-around;margin:12px 0}
+.admin-tabs button{padding:10px 20px;border-radius:16px;font-weight:700;border:none;cursor:pointer;background:linear-gradient(135deg,#8a2be2,#5b1fa6);color:#fff;transition:0.3s;font-size:16px}
+.admin-tabs button.active{background:linear-gradient(135deg,#ffb347,#ff8c00);color:#000}
+.admin-body{padding:20px;display:flex;flex-direction:column;gap:18px;font-size:18px}
+.admin-body input{background:#111;color:#fff;border:1px solid rgba(255,255,255,.08);padding:12px;font-size:16px;border-radius:12px}
+.admin-actions{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.admin-actions button{padding:14px;border-radius:16px;font-weight:700;background:linear-gradient(135deg,#00e0a8,#00c896);border:none;color:#000;cursor:pointer;transition:0.3s;font-size:18px}
+.admin-actions button:hover{opacity:.9}
+.admin-actions .danger{background:linear-gradient(135deg,#ff6b6b,#ff3b3b);color:#fff}
+.admin-actions .raffle{background:linear-gradient(135deg,#ffde59,#ffb347);color:#000}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;justify-content:center;align-items:center;z-index:50}
+.modal-content{background:#1c1c1c;padding:30px;border-radius:18px;text-align:center;width:400px;font-size:18px}
+.payment-option{padding:14px;margin:8px 0;background:linear-gradient(135deg,#8a2be2,#5b1fa6);border-radius:14px;cursor:pointer;transition:0.2s;font-size:16}
+.payment-option:hover{opacity:.85;transform:scale(1.02)}
+
+.login-card{background:rgba(0,0,0,.4);padding:40px;border-radius:20px;width:350px;margin:50px auto;text-align:center;position:relative;z-index:1}
+.login-card input{width:100%;padding:12px;margin:10px 0;border-radius:12px;border:none;background:#111;color:#fff;font-size:16px;}
+.login-card button{width:100%;padding:12px;border-radius:16px;border:none;background:var(--mint);color:#000;font-weight:700;font-size:16px;cursor:pointer;transition:0.3s}
+.login-card button:hover{opacity:.9;transform:scale(1.03)}
+
+.snowflake{
+  position:absolute;
+  width:10px; height:10px;
+  background:#fff;
+  border-radius:50%;
+  opacity:0.8;
+  pointer-events:none;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  0%{transform:translateY(0) rotate(0deg); opacity:1;}
+  100%{transform:translateY(600px) rotate(360deg); opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="left">GOLD SHOP</div>
+  <div class="center">
+    <button onclick="showRafflePage()">Акции</button>
+  </div>
+  <div class="right">
+    <button onclick="showLogin()">👥 Авторизоваться</button>
+  </div>
+</header>
+
+<div class="login-card" id="loginCard" style="display:none">
+  <h2>Авторизация</h2>
+  <input type="text" id="loginUserInput" placeholder="Логин">
+  <input type="password" id="loginPassInput" placeholder="Пароль">
+  <button onclick="loginAdmin()">Войти</button>
+</div>
+
+<div class="admin-fab" id="adminFab"><button onclick="toggleAdminPanel()">⚙️ Admin</button></div>
+
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-head"><h3>Admin Panel</h3><div class="admin-close" onclick="toggleAdminPanel()">X</div></div>
+  <div class="admin-tabs">
+    <button id="tabGold" class="active" onclick="switchTab('Gold')">Gold</button>
+    <button id="tabSkin" onclick="switchTab('Skin')">Skins</button>
+  </div>
+  <div class="admin-body">
+    <label>Название</label><input id="aName">
+    <label>Ссылка на картинку</label><input id="aImg">
+    <label>Цена (сум)</label><input id="aPrice">
+    <div class="admin-actions">
+      <button onclick="adminAdd()">Добавить товар</button>
+      <button class="danger" onclick="adminToggle()">Вкл/Выкл продажу</button>
+      <button class="raffle" onclick="adminRaffle()">Розыгрыш</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <h1>GOLD SHOP UZB</h1>
+  <div class="section"><h3>Gold</h3><div class="grid" id="goldGrid"></div></div>
+  <div class="section"><h3>Skins</h3><div class="grid" id="skinGrid"></div></div>
+</div>
+
+<div class="modal" id="paymentModal" onclick="if(event.target===this)closePayment()">
+  <div class="modal-content">
+    <h3 id="paymentTitle"></h3>
+    <div id="paymentOptions"></div>
+    <button onclick="closePayment()" style="margin-top:6px;background:#ff5555">Отмена</button>
+  </div>
+</div>
+
+<script>
+const ADMIN_LOGIN='kamron',ADMIN_PASS='0800';
+let admin=false;
+let activeTab='Gold';
+let items=[
+  {type:'Gold',name:'Gold #500',img:'https://i.imgur.com/3vO8g2u.png',price:500,available:true},
+  {type:'Gold',name:'Gold #1000',img:'https://i.imgur.com/3vO8g2u.png',price:1000,available:true},
+  {type:'Gold',name:'Gold #3000',img:'https://i.imgur.com/3vO8g2u.png',price:3000,available:true},
+  {type:'Skin',name:'Skin #1',img:'https://i.imgur.com/KXZ0xWZ.png',price:1500,available:true},
+  {type:'Skin',name:'Skin #2',img:'https://i.imgur.com/KXZ0xWZ.png',price:2000,available:true}
+];
+const goldGrid=document.getElementById('goldGrid');
+const skinGrid=document.getElementById('skinGrid');
+const adminFab=document.getElementById('adminFab');
+const adminPanel=document.getElementById('adminPanel');
+const loginCard=document.getElementById('loginCard');
+
+function render(){
+  goldGrid.innerHTML=''; skinGrid.innerHTML='';
+  items.forEach((i,j)=>{
+    const d=document.createElement('div');
+    d.className='card';
+    d.innerHTML=`<img src='${i.img}'><div class='card-body'><h3>${i.name}</h3><div class='price'>${i.price.toLocaleString()} сум</div><div class='actions'><button class='purchase' ${i.available?'':'disabled'} onclick="openPay('${i.name}')">Купить</button>${admin?`<button class='delete' onclick="removeItem(${j})">Удалить</button>`:''}</div></div>`;
+    i.type==='Gold'?goldGrid.appendChild(d):skinGrid.appendChild(d);
+  });
+}
+
+// Авторизация
+function showLogin(){loginCard.style.display='block';}
+function loginAdmin(){
+  const user=document.getElementById('loginUserInput').value;
+  const pass=document.getElementById('loginPassInput').value;
+  if(user===ADMIN_LOGIN && pass===ADMIN_PASS){
+    admin=true;
+    adminFab.style.display='block';
+    loginCard.style.display='none';
+    alert('Вы вошли как админ');
+  } else {alert('Неверный логин или пароль')}
+}
+function toggleAdminPanel(){adminPanel.classList.toggle('open')}
+function switchTab(tab){
+  activeTab=tab;
+  if(tab==='Gold'){
+    document.getElementById('tabGold').classList.add('active');
+    document.getElementById('tabSkin').classList.remove('active');
+  } else {
+    document.getElementById('tabSkin').classList.add('active');
+    document.getElementById('tabGold').classList.remove('active');
+  }
+}
+function adminAdd(){
+  const type=activeTab,name=document.getElementById('aName').value,img=document.getElementById('aImg').value,price=+document.getElementById('aPrice').value;
+  if(!name||!img||!price)return alert('Заполните все поля');
+  items.push({type,name,img,price,available:true});
+  render();
+}
+function adminToggle(){items.forEach(i=>i.available=!i.available);render()}
+function removeItem(j){items.splice(j,1);render()}
+function adminRaffle(){const raffleItem=items[Math.floor(Math.random()*items.length)];localStorage.setItem('raffleItem',JSON.stringify(raffleItem));window.open('raffle.html','_blank');}
+function openPay(n){
+  const modal=document.getElementById('paymentModal');
+  const title=document.getElementById('paymentTitle');
+  const paymentOptions=document.getElementById('paymentOptions');
+  title.textContent='Оплата: '+n;
+  paymentOptions.innerHTML='';
+  ['Humo','UzCard'].forEach(t=>{
+    const num=Math.floor(Math.random()*9000+1000)+'-'+Math.floor(Math.random()*9000+1000);
+    const div=document.createElement('div');
+    div.className='payment-option';
+    div.innerHTML=`Оплатить через <b>${t}</b><br>Переведите <b>${n}</b> на карту: <b>${num}</b><br>После перевода пришлите скриншот админу`;
+    div.onclick=()=>{alert('Переведите деньги на карту и отправьте скриншот админу');closePayment()};
+    paymentOptions.appendChild(div);
+  });
+  modal.style.display='flex';
+}
+function closePayment(){document.getElementById('paymentModal').style.display='none'}
+function showRafflePage(){window.open('raffle.html','_blank')}
+render();
+
+// Снег при клике на пустое место
+document.body.addEventListener('click', e=>{
+  if(e.target.tagName!=='BUTTON' && e.target.tagName!=='INPUT'){
+    for(let i=0;i<5;i++){
+      const s=document.createElement('div');
+      s.className='snowflake';
+      s.style.left=(e.pageX + (Math.random()*40-20))+'px';
+      s.style.top=(e.pageY + (Math.random()*40-20))+'px';
+      s.style.animationDuration=(Math.random()*1+1)+'s';
+      document.body.appendChild(s);
+      setTimeout(()=>s.remove(),1500);
+    }
+  }
+});
+</script>
+
+</body>
+</html>
